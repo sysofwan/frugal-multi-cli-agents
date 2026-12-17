@@ -89,9 +89,9 @@ The setup this skill was tuned on, with all three CLIs:
 |---|---|---|---|
 | tester, integrator, researcher | claude | claude-sonnet-5-5 | high |
 | coder, selfcheck | omp | deepseek/deepseek-flash | high |
-| reviewer | copilot | gpt-6.1-sol | high |
+| reviewer | copilot | gpt-6.2-sol | high |
 | architect | claude | claude-opus-5-5 | high |
-| principal | claude | claude-fable-5-1 | high |
+| principal | claude | claude-fable-5-2 | high |
 
 With only `claude`: Haiku or Sonnet for the coder and selfcheck, Sonnet for the tester,
 integrator and researcher, Opus for the reviewer and architect, and the top tier (Fable) for

@@ -57,10 +57,10 @@ repository:
 AC=~/.claude/skills/orchestrate/agentctl.py
 python3 $AC config                                   # each role's settings, CLIs on PATH, what's missing
 python3 $AC config set coder,selfcheck --cli omp --model deepseek/deepseek-flash --effort high
-python3 $AC config set reviewer --cli copilot --model gpt-6.1-sol --effort high
+python3 $AC config set reviewer --cli copilot --model gpt-6.2-sol --effort high
 python3 $AC config set tester,integrator,researcher --cli claude --model sonnet --effort high
 python3 $AC config set architect --cli claude --model opus --effort high
-python3 $AC config set principal --cli claude --model claude-fable-5-1 --effort high
+python3 $AC config set principal --cli claude --model claude-fable-5-2 --effort high
 python3 $AC config check                             # one short prompt per distinct CLI and model
 ```
 
