@@ -1,0 +1,133 @@
+{
+  "tester": {
+    "preamble": "roles/tester.md",
+    "repo_skills": [
+      "*code-quality"
+    ],
+    "scope": "task",
+    "worktree": "task",
+    "inline_brief": true,
+    "rotate_tokens": 150000,
+    "tools": "Read,Grep,Glob,Bash,Edit,Write",
+    "prompts": {
+      "scout": "SCOUT ONLY: read, don't build. Edit no file except {taskdir}/scout.md and make no commits; the orchestrator finalizes the brief from your notes and hands it to the implementer, a fresh session that has only your notes. Write {taskdir}/scout.md (at most 80 lines): relevant files with line ranges, helpers and patterns to reuse, tests to extend, risks, and open questions about the brief. You write the tests-first turn in this same session, so keep what you learn. Footer: STATUS done, COMMITS none.",
+      "tests": "TESTS FIRST. Write the acceptance tests the brief's criteria call for, as tests that fail now for the right reason; no implementation code. Run them to show they fail, then commit them alone on {branch}. These test files are locked once committed: later turns may add new tests but must not weaken or rewrite these. If a locked test turns out to be wrong, say so under QUESTIONS instead of editing it."
+    }
+  },
+  "coder": {
+    "preamble": "roles/coder.md",
+    "repo_skills": [
+      "*code-quality"
+    ],
+    "scope": "task",
+    "worktree": "task",
+    "inline_brief": true,
+    "rotate_tokens": 250000,
+    "max_time": "2h",
+    "prompts": {
+      "implement": "IMPLEMENT the task. Read {taskdir}/brief.md first, and {taskdir}/scout.md when it exists: for most tasks another model scouted the code and wrote the locked acceptance tests, and the orchestrator may have changed the brief since. Commit on {branch}. Make the locked acceptance tests pass without editing them. Run the brief's test command before reporting.",
+      "fix": "Address the findings in {findings}. For each finding id: fix and commit, or rebut in one line with evidence. Re-run the brief's test command. Reply with one line per finding: <id> FIXED <sha> | REBUT <reason>, then your usual footer."
+    }
+  },
+  "selfcheck": {
+    "preamble": "roles/selfcheck.md",
+    "repo_skills": [
+      "*code-quality-review",
+      "*code-review"
+    ],
+    "scope": "task",
+    "worktree": "ro",
+    "inline_brief": true,
+    "fresh_each_call": true,
+    "max_time": "20m",
+    "prompts": {
+      "review": "SELF-CHECK {branch} (detached at {head}) against {base}: `git diff {base}...HEAD`. Write findings to {findings_out}."
+    }
+  },
+  "reviewer": {
+    "preamble": "roles/reviewer.md",
+    "repo_skills": [
+      "*code-quality-review",
+      "*code-review"
+    ],
+    "scope": "task",
+    "worktree": "ro",
+    "inline_brief": true,
+    "rotate_rounds": 5,
+    "prompts": {
+      "review": "REVIEW {branch} (checked out detached at {head}) against {base}: `git diff {base}...HEAD`. A cheaper model already self-checked this diff; its findings and the coder's replies are in {taskdir}/selfcheck-r*-findings.md and {coder_reply}. Don't re-report what was fixed there. Write findings to {findings_out}.",
+      "rereview": "RE-REVIEW. The coder replied to your last findings in {coder_reply} and committed {prev_sha}..{head}. Review only those commits and the code they touch. Mark each prior finding resolved or unresolved, and accept a rebuttal that is correct. Raise a new finding on code those commits did not change only if it is a blocker. Write findings to {findings_out}."
+    },
+    "rotate_tokens": 150000
+  },
+  "integrator": {
+    "preamble": "roles/integrator.md",
+    "repo_skills": [
+      "*code-quality-review"
+    ],
+    "scope": "module",
+    "worktree": "ro",
+    "inline_brief": true,
+    "rotate_rounds": 4,
+    "tools": "Read,Grep,Glob,Bash",
+    "prompts": {
+      "review": "INTEGRATION REVIEW of module '{scope}' for task {task}: the change is `git diff {base}...HEAD` (detached at {head}). Brief: {taskdir}/brief.md. Line-level review is done (see {taskdir}/reviewer-r*-findings.md); do not repeat it. Write findings to {findings_out}."
+    }
+  },
+  "researcher": {
+    "preamble": "roles/researcher.md",
+    "scope": "topic",
+    "worktree": "ro",
+    "inline_brief": false,
+    "rotate_rounds": 6,
+    "tools": "Read,Grep,Glob,Bash,WebSearch,WebFetch",
+    "prompts": {
+      "research": "RESEARCH the question below. Write the report to {report_out}."
+    }
+  },
+  "architect": {
+    "preamble": "roles/architect.md",
+    "scope": "epic",
+    "worktree": "ro",
+    "inline_brief": false,
+    "rotate_rounds": 8,
+    "tools": "Read,Grep,Glob,Bash,WebSearch,WebFetch",
+    "prompts": {
+      "decide": "DECIDE. Read the decision memo at {memo} and decide. Write your full reasoning to {report_out}.",
+      "replan": "REPLAN. New findings are below or in {memo}. Re-plan the affected work: what changes, what stays, which issues to add, update or close, and which briefs change. Write the plan to {report_out}.",
+      "interpret": "INTERPRET the results named below: what they show, how strongly, what they don't show, and what to do next. Write your full analysis to {report_out}.",
+      "review-plan": "REVIEW-PLAN. Check the plan or PRD named below for drift against the goal, the decisions already made and the evidence so far. Write your review to {report_out}.",
+      "draft-issues": "DRAFT-ISSUES for the work described below, following the repo's issue conventions (look for docs/agents/issue-tracker.md, triage labels or issue templates). Write one file per issue as {taskdir}/issue-draft-<slug>.md: first line '# <title>', then the body. List the file paths in your reply."
+    }
+  },
+  "principal": {
+    "preamble": "roles/principal.md",
+    "scope": "epic",
+    "worktree": "ro",
+    "inline_brief": false,
+    "rotate_rounds": 6,
+    "tools": "Read,Grep,Glob,Bash,WebSearch,WebFetch",
+    "prompts": {
+      "crosscheck": "CROSSCHECK. Independently assess the proposal in {architect_report} against the code and data (background memo: {memo}). Write your assessment and evidence to {report_out}.",
+      "consult": "CONSULT. Read the decision memo at {memo} and make the call. Write your analysis and evidence to {report_out}.",
+      "discuss": "DISCUSS. The owner's words and the question are below. Answer them directly and conversationally; write anything long to {report_out}."
+    }
+  },
+  "alt-reviewer": {
+    "preamble": "roles/reviewer.md",
+    "repo_skills": [
+      "*code-quality-review",
+      "*code-review"
+    ],
+    "scope": "task",
+    "worktree": "ro",
+    "inline_brief": true,
+    "rotate_rounds": 5,
+    "prompts": {
+      "review": "REVIEW {branch} (checked out detached at {head}) against {base}: `git diff {base}...HEAD`. A cheaper model already self-checked this diff; its findings and the coder's replies are in {taskdir}/selfcheck-r*-findings.md and {coder_reply}. Don't re-report what was fixed there. Write findings to {findings_out}.",
+      "rereview": "RE-REVIEW. The coder replied to your last findings in {coder_reply} and committed {prev_sha}..{head}. Review only those commits and the code they touch. Mark each prior finding resolved or unresolved, and accept a rebuttal that is correct. Raise a new finding on code those commits did not change only if it is a blocker. Write findings to {findings_out}."
+    },
+    "tools": "Read,Grep,Glob,Bash",
+    "optional": true
+  }
+}
